@@ -25,6 +25,13 @@ npm install next-dynamic-sitemap
 yarn add next-dynamic-sitemap
 ```
 
+## 📁 Examples
+
+Check out the `examples/` directory for different usage patterns:
+
+- **`examples/simple/`** - Basic single sitemap setup
+- **`examples/complete-backup/`** - Full-featured multiple sitemaps example
+
 ## 📖 Basic Usage
 
 ### 1. Create Configuration

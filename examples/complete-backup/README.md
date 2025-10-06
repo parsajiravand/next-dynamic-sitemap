@@ -155,3 +155,7 @@ curl -X POST http://localhost:3000/api/rebuild-sitemap
 ```
 
 This is useful for rebuilding the sitemap after content updates from a CMS.
+
+## Note
+
+This example references the main `next-dynamic-sitemap` package using `"file:../.."`, so it uses the built package from the parent directory.
