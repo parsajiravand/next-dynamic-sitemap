@@ -1,6 +1,7 @@
 {
   "name": "next-dynamic-sitemap",
   "version": "1.0.0",
+  "author": "Parsa Jiravand",
   "description": "Automatically generate sitemap.xml and robots.txt for Next.js apps with support for dynamic routes and ISR",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -27,18 +28,21 @@
     "robots.txt",
     "dynamic-routes",
     "isr",
-    "static-site-generation"
+    "static-site-generation",
+    "multiple-sitemaps",
+    "next-dynamic-sitemap",
+    "next-dynamic-sitemap-generator"
   ],
-  "author": "Your Name",
+
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/next-dynamic-sitemap.git"
+    "url": "https://github.com/parsajiravand/next-dynamic-sitemap.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/next-dynamic-sitemap/issues"
+    "url": "https://github.com/parsajiravand/next-dynamic-sitemap/issues"
   },
-  "homepage": "https://github.com/yourusername/next-dynamic-sitemap#readme",
+  "homepage": "https://github.com/parsajiravand/next-dynamic-sitemap#readme",
   "devDependencies": {
     "@types/jest": "^29.5.0",
     "@types/node": "^20.0.0",
