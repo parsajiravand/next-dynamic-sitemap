@@ -86,6 +86,7 @@ export class ConfigLoader {
       exclude: config.exclude || [],
       includeRoot: config.includeRoot !== undefined ? config.includeRoot : true,
       robotsTxt: config.robotsTxt,
+      sitemaps: config.sitemaps,
     };
 
     // Validate priority

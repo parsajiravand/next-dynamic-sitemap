@@ -15,8 +15,10 @@
  *     const result = await generateSitemap();
  *     res.status(200).json({
  *       success: true,
- *       sitemapPath: result.sitemapPath,
- *       urlCount: result.urlCount
+ *       sitemapPaths: result.sitemapPaths,
+ *       sitemapIndexPath: result.sitemapIndexPath,
+ *       totalUrlCount: result.totalUrlCount,
+ *       sitemaps: result.sitemaps
  *     });
  *   } catch (error) {
  *     res.status(500).json({ error: error.message });

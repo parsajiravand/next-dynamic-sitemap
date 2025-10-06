@@ -95,7 +95,21 @@ async function main() {
     });
 
     console.log('✅ Sitemap generated successfully!');
-    console.log(`📄 Sitemap: ${result.sitemapPath} (${result.urlCount} URLs)`);
+
+    if (result.sitemapIndexPath) {
+      // Multiple sitemaps with index
+      console.log(`📄 Sitemap Index: ${result.sitemapIndexPath}`);
+      console.log(`📄 Individual Sitemaps: ${result.sitemapPaths.length} files (${result.totalUrlCount} total URLs)`);
+
+      if (options.verbose) {
+        result.sitemaps?.forEach(sitemap => {
+          console.log(`   - ${sitemap.id}: ${sitemap.urlCount} URLs`);
+        });
+      }
+    } else {
+      // Single sitemap (backward compatibility)
+      console.log(`📄 Sitemap: ${result.sitemapPaths[0]} (${result.totalUrlCount} URLs)`);
+    }
 
     if (result.robotsTxtPath) {
       console.log(`🤖 Robots.txt: ${result.robotsTxtPath}`);

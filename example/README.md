@@ -40,30 +40,62 @@ example/
 
 ## Configuration
 
-The `sitemap.config.js` file configures the sitemap generation:
+The `sitemap.config.js` file demonstrates multiple sitemap configuration:
 
-- **siteUrl**: Base URL of the site
-- **dynamicPaths**: Function that returns dynamic routes (simulated with mock data)
-- **exclude**: Patterns to exclude from the sitemap
-- **additionalUrls**: Extra URLs to include
+- **sitemaps**: Array of sitemap definitions, each with:
+  - **id**: Unique identifier (becomes filename)
+  - **includeRoutes**: Route patterns to include in this sitemap
+  - **dynamicPaths**: Function for dynamic content
+  - **additionalUrls**: Static URLs to include
+  - **exclude**: Patterns to exclude
+  - **changefreq/priority**: SEO settings
 
-## Generated Sitemap
+This creates separate sitemaps for pages, blog posts, and tags.
 
-After running `npm run build`, the following sitemap will be generated:
+## Generated Sitemaps
 
+After running `npm run build`, multiple sitemap files will be generated:
+
+### sitemap.xml (Index File)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://example.com/pages.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.com/blog.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.com/tags.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+</sitemapindex>
+```
+
+### pages.xml
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://example.com/</loc>
-    <changefreq>daily</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://example.com/about</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
+</urlset>
+```
+
+### blog.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://example.com/blog/hello-world</loc>
     <changefreq>daily</changefreq>
@@ -79,10 +111,37 @@ After running `npm run build`, the following sitemap will be generated:
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
+</urlset>
+```
+
+### tags.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://example.com/contact</loc>
+    <loc>https://example.com/tags</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://example.com/tags/javascript</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://example.com/tags/react</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://example.com/tags/nextjs</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://example.com/tags/seo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>
 ```

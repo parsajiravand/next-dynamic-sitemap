@@ -8,6 +8,7 @@ import {
   GenerateSitemapOptions,
   SitemapGenerationResult,
   ChangeFrequency,
+  SitemapDefinition,
 } from './types';
 
 export class SitemapGenerator {
@@ -36,21 +37,63 @@ export class SitemapGenerator {
       fs.mkdirSync(outputPath, { recursive: true });
     }
 
-    // Detect routes
-    const routes = await this.routeDetector.detectRoutes();
+    // Detect routes once for all sitemaps
+    const allRoutes = await this.routeDetector.detectRoutes();
 
-    // Get dynamic paths
-    const dynamicPaths = config.dynamicPaths
-      ? await this.resolveDynamicPaths(config.dynamicPaths)
-      : [];
+    let sitemapPaths: string[] = [];
+    let sitemapIndexPath: string | undefined;
+    let totalUrlCount = 0;
+    let sitemaps: Array<{ id: string; path: string; urlCount: number }> = [];
 
-    // Combine all URLs
-    const allUrls = await this.buildUrlList(routes, dynamicPaths, config);
+    // Check if multiple sitemaps are defined
+    if (config.sitemaps && config.sitemaps.length > 0) {
+      // Generate multiple sitemaps
+      const sitemapEntries: Array<{ loc: string; lastmod?: string }> = [];
 
-    // Generate sitemap XML
-    const sitemapXml = this.generateSitemapXml(allUrls);
-    const sitemapPath = path.join(outputPath, 'sitemap.xml');
-    fs.writeFileSync(sitemapPath, sitemapXml, 'utf-8');
+      for (const sitemapDef of config.sitemaps) {
+        const sitemapResult = await this.generateSingleSitemap(
+          sitemapDef,
+          config,
+          allRoutes,
+          outputPath
+        );
+
+        sitemapPaths.push(sitemapResult.path);
+        totalUrlCount += sitemapResult.urlCount;
+        sitemaps.push({
+          id: sitemapDef.id,
+          path: sitemapResult.path,
+          urlCount: sitemapResult.urlCount,
+        });
+
+        // Add to sitemap index
+        sitemapEntries.push({
+          loc: `${config.siteUrl}/${outputDir === 'public' ? '' : outputDir + '/'}${sitemapDef.id}.xml`,
+          lastmod: new Date().toISOString(),
+        });
+      }
+
+      // Generate sitemap index
+      const sitemapIndexXml = this.generateSitemapIndexXml(sitemapEntries);
+      sitemapIndexPath = path.join(outputPath, 'sitemap.xml');
+      fs.writeFileSync(sitemapIndexPath, sitemapIndexXml, 'utf-8');
+    } else {
+      // Generate single sitemap (backward compatibility)
+      const sitemapResult = await this.generateSingleSitemap(
+        this.convertToSitemapDefinition(config),
+        config,
+        allRoutes,
+        outputPath
+      );
+
+      sitemapPaths = [sitemapResult.path];
+      totalUrlCount = sitemapResult.urlCount;
+      sitemaps = [{
+        id: 'main',
+        path: sitemapResult.path,
+        urlCount: sitemapResult.urlCount,
+      }];
+    }
 
     // Generate robots.txt
     let robotsTxtPath: string | undefined;
@@ -63,11 +106,85 @@ export class SitemapGenerator {
     const generationTime = Date.now() - startTime;
 
     return {
-      sitemapPath,
+      sitemapPaths,
+      sitemapIndexPath,
       robotsTxtPath,
-      urlCount: allUrls.length,
+      totalUrlCount,
       generationTime,
+      sitemaps,
     };
+  }
+
+  /**
+   * Generate a single sitemap file
+   */
+  private async generateSingleSitemap(
+    sitemapDef: SitemapDefinition,
+    config: SitemapConfig,
+    allRoutes: any[],
+    outputPath: string
+  ): Promise<{ path: string; urlCount: number }> {
+    // Filter routes for this sitemap
+    const routes = this.filterRoutesForSitemap(allRoutes, sitemapDef.includeRoutes);
+
+    // Get dynamic paths for this sitemap
+    const dynamicPaths = sitemapDef.dynamicPaths
+      ? await this.resolveDynamicPaths(sitemapDef.dynamicPaths)
+      : config.dynamicPaths
+      ? await this.resolveDynamicPaths(config.dynamicPaths)
+      : [];
+
+    // Combine all URLs for this sitemap
+    const allUrls = await this.buildUrlList(routes, dynamicPaths, config, sitemapDef);
+
+    // Generate sitemap XML
+    const sitemapXml = this.generateSitemapXml(allUrls);
+    const sitemapPath = path.join(outputPath, `${sitemapDef.id}.xml`);
+    fs.writeFileSync(sitemapPath, sitemapXml, 'utf-8');
+
+    return {
+      path: sitemapPath,
+      urlCount: allUrls.length,
+    };
+  }
+
+  /**
+   * Convert single sitemap config to SitemapDefinition for backward compatibility
+   */
+  private convertToSitemapDefinition(config: SitemapConfig): SitemapDefinition {
+    return {
+      id: 'sitemap',
+      changefreq: config.changefreq,
+      priority: config.priority,
+      dynamicPaths: config.dynamicPaths,
+      transformUrl: config.transformUrl,
+      additionalUrls: config.additionalUrls,
+      exclude: config.exclude,
+      includeRoot: config.includeRoot,
+    };
+  }
+
+  /**
+   * Filter routes based on includeRoutes patterns
+   */
+  private filterRoutesForSitemap(routes: any[], includeRoutes?: string[]): any[] {
+    if (!includeRoutes || includeRoutes.length === 0) {
+      return routes;
+    }
+
+    const filtered = routes.filter(route => {
+      return includeRoutes.some(pattern => {
+        // Support glob patterns and exact matches
+        if (pattern.includes('*')) {
+          // Simple glob matching for * wildcards
+          const regex = new RegExp(pattern.replace(/\*/g, '.*'));
+          return regex.test(route.path);
+        }
+        return route.path === pattern;
+      });
+    });
+
+    return filtered;
   }
 
   /**
@@ -76,55 +193,74 @@ export class SitemapGenerator {
   private async buildUrlList(
     routes: any[],
     dynamicPaths: string[],
-    config: SitemapConfig
+    config: SitemapConfig,
+    sitemapDef?: SitemapDefinition
   ): Promise<SitemapUrl[]> {
     const urls: SitemapUrl[] = [];
 
-    // Add root URL if configured
-    if (config.includeRoot !== false) {
+    // Use sitemap-specific settings, fall back to global config
+    const changefreq = sitemapDef?.changefreq || config.changefreq;
+    const priority = sitemapDef?.priority || config.priority;
+    const exclude = sitemapDef?.exclude || config.exclude;
+    const includeRoot = sitemapDef?.includeRoot !== undefined ? sitemapDef.includeRoot : config.includeRoot;
+    const additionalUrls = sitemapDef?.additionalUrls || config.additionalUrls;
+
+    // Add root URL if configured and if no includeRoutes filter or if root matches includeRoutes
+    const shouldIncludeRoot = includeRoot !== false && (
+      !sitemapDef?.includeRoutes ||
+      sitemapDef.includeRoutes.some(pattern => pattern === '/' || pattern === '/**')
+    );
+
+    if (shouldIncludeRoot) {
       urls.push({
         loc: '/',
-        changefreq: config.changefreq,
+        changefreq,
         priority: 1.0, // Root typically gets highest priority
       });
     }
 
     // Add static routes
     for (const route of routes) {
-      if (this.shouldExcludeRoute(route.path, config.exclude)) {
+      if (this.shouldExcludeRoute(route.path, exclude)) {
+        continue;
+      }
+
+      // Skip root if it was already added above
+      if (route.path === '/' && shouldIncludeRoot) {
         continue;
       }
 
       urls.push({
         loc: route.path,
-        changefreq: config.changefreq,
-        priority: route.path === '/' ? 1.0 : config.priority,
+        changefreq,
+        priority: route.path === '/' ? 1.0 : priority,
       });
     }
 
     // Add dynamic paths
     for (const dynamicPath of dynamicPaths) {
-      if (this.shouldExcludeRoute(dynamicPath, config.exclude)) {
+      if (this.shouldExcludeRoute(dynamicPath, exclude)) {
         continue;
       }
 
       urls.push({
         loc: dynamicPath,
-        changefreq: config.changefreq,
-        priority: config.priority,
+        changefreq,
+        priority,
       });
     }
 
     // Add additional URLs
-    if (config.additionalUrls) {
-      urls.push(...config.additionalUrls);
+    if (additionalUrls) {
+      urls.push(...additionalUrls);
     }
 
-    // Apply transform function if provided
+    // Apply transform function if provided (sitemap-specific or global)
     let transformedUrls = urls;
-    if (config.transformUrl) {
+    const transformUrl = sitemapDef?.transformUrl || config.transformUrl;
+    if (transformUrl) {
       transformedUrls = urls
-        .map(config.transformUrl)
+        .map(transformUrl)
         .filter((url): url is SitemapUrl => url !== null);
     }
 
@@ -212,6 +348,22 @@ ${urlEntries}
 Allow: /
 
 Sitemap: ${sitemapUrl}`;
+  }
+
+  /**
+   * Generate sitemap index XML content
+   */
+  private generateSitemapIndexXml(sitemaps: Array<{ loc: string; lastmod?: string }>): string {
+    const sitemapEntries = sitemaps.map(sitemap => `
+  <sitemap>
+    <loc>${this.escapeXml(sitemap.loc)}</loc>${sitemap.lastmod ? `
+    <lastmod>${sitemap.lastmod}</lastmod>` : ''}
+  </sitemap>`).join('');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries}
+</sitemapindex>`;
   }
 
   /**

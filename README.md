@@ -9,12 +9,13 @@ Automatically generate `sitemap.xml` and `robots.txt` during build time or runti
 
 - ✅ **Auto-detect routes** from `pages` and `app` directories
 - ✅ **Dynamic route support** (e.g., `/blog/[slug]`)
-- ✅ **Async dynamic paths** via config function
+- ✅ **Multiple sitemaps** with index file (e.g., `pages.xml`, `blog.xml`, `tags.xml`)
+- ✅ **Async dynamic paths** via config function per sitemap
 - ✅ **ISR/Revalidation support** with API endpoint
 - ✅ **TypeScript support** with full type definitions
 - ✅ **Lightweight** (<10kb, zero dependencies)
 - ✅ **CLI tool** for build integration
-- ✅ **Customizable** priorities, change frequencies, and exclusions
+- ✅ **Customizable** priorities, change frequencies, and exclusions per sitemap
 
 ## 🚀 Installation
 
@@ -66,6 +67,61 @@ npm run build
 
 This generates:
 - `public/sitemap.xml`
+- `public/robots.txt`
+
+## 📄 Multiple Sitemaps
+
+For larger websites, you can generate multiple sitemaps with an index file:
+
+```js
+/** @type {import('next-dynamic-sitemap').SitemapConfig} */
+module.exports = {
+  siteUrl: 'https://example.com',
+
+  // Define multiple sitemaps
+  sitemaps: [
+    {
+      id: 'pages',
+      changefreq: 'weekly',
+      priority: 0.8,
+      // Include only static pages
+      includeRoutes: ['/', '/about', '/contact'],
+      exclude: ['/admin/**', '/api/**'],
+    },
+    {
+      id: 'blog',
+      changefreq: 'daily',
+      priority: 0.7,
+      // Include only blog routes
+      includeRoutes: ['/blog/**'],
+      // Dynamic blog posts
+      dynamicPaths: async () => {
+        const posts = await fetch('https://api.example.com/posts').then(r => r.json());
+        return posts.map(post => `/blog/${post.slug}`);
+      },
+    },
+    {
+      id: 'products',
+      changefreq: 'weekly',
+      priority: 0.6,
+      // Dynamic product pages
+      dynamicPaths: async () => {
+        const products = await fetch('https://api.example.com/products').then(r => r.json());
+        return products.map(product => `/products/${product.id}`);
+      },
+      additionalUrls: [
+        { loc: '/products', changefreq: 'monthly', priority: 0.9 },
+      ],
+    },
+  ],
+};
+```
+
+This generates:
+- `public/sitemap.xml` (index file)
+- `public/pages.xml` (static pages)
+- `public/blog.xml` (blog posts)
+- `public/products.xml` (product pages)
 - `public/robots.txt`
 
 ## 🔧 Advanced Configuration
@@ -178,6 +234,21 @@ Examples:
 | `transformUrl` | `(url: SitemapUrl) => SitemapUrl \| null` | `undefined` | Transform function for URLs |
 | `includeRoot` | `boolean` | `true` | Include root path `/` |
 | `robotsTxt` | `string` | `undefined` | Custom robots.txt content |
+| `sitemaps` | `SitemapDefinition[]` | `undefined` | Multiple sitemap definitions |
+
+### SitemapDefinition
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `id` | `string` | **Required** | Unique identifier (used in filename) |
+| `changefreq` | `ChangeFrequency` | `config.changefreq` | Change frequency for this sitemap |
+| `priority` | `number` | `config.priority` | Priority for this sitemap (0.0-1.0) |
+| `dynamicPaths` | `() => Promise<string[]> \| string[]` | `config.dynamicPaths` | Function to fetch dynamic paths |
+| `exclude` | `string[]` | `config.exclude` | Patterns to exclude |
+| `additionalUrls` | `SitemapUrl[]` | `config.additionalUrls` | Additional URLs to include |
+| `transformUrl` | `(url: SitemapUrl) => SitemapUrl \| null` | `config.transformUrl` | Transform function for URLs |
+| `includeRoot` | `boolean` | `config.includeRoot` | Include root path `/` |
+| `includeRoutes` | `string[]` | `undefined` | Route patterns to include (e.g., `['/blog/**']`) |
 
 ### ChangeFrequency
 
@@ -191,8 +262,9 @@ Examples:
 
 ## 📄 Generated Files
 
-### sitemap.xml
+### Single Sitemap
 
+**sitemap.xml**
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -205,6 +277,44 @@ Examples:
     <loc>https://example.com/blog/hello-world</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
+  </url>
+</urlset>
+```
+
+### Multiple Sitemaps
+
+**sitemap.xml (Index)**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://example.com/pages.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.com/blog.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://example.com/products.xml</loc>
+    <lastmod>2025-01-06T10:30:00.000Z</lastmod>
+  </sitemap>
+</sitemapindex>
+```
+
+**pages.xml**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://example.com/about</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
 ```
