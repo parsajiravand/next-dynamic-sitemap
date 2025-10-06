@@ -1,4 +1,4 @@
-/** @type {import('next-dynamic-sitemap').SitemapConfig} */
+/** @type {import('next-dynamic-sitemap-generator').SitemapConfig} */
 module.exports = {
   siteUrl: 'https://example.com',
   changefreq: 'daily',

@@ -54,12 +54,12 @@ function parseArgs(args: string[]): CliOptions {
 
 function printHelp() {
   console.log(`
-next-dynamic-sitemap
+next-dynamic-sitemap-generator
 
 Generate sitemap.xml and robots.txt for Next.js applications.
 
 USAGE:
-  next-dynamic-sitemap [options]
+  next-dynamic-sitemap-generator [options]
 
 OPTIONS:
   -c, --config <path>     Path to config file (default: sitemap.config.js)
@@ -69,9 +69,9 @@ OPTIONS:
   -h, --help             Show this help message
 
 EXAMPLES:
-  next-dynamic-sitemap
-  next-dynamic-sitemap --config ./config/sitemap.js --output ./dist
-  next-dynamic-sitemap --no-robots
+  next-dynamic-sitemap-generator
+  next-dynamic-sitemap-generator --config ./config/sitemap.js --output ./dist
+  next-dynamic-sitemap-generator --no-robots
 `);
 }
 

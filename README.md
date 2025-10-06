@@ -1,6 +1,6 @@
-# Next Dynamic Sitemap
+# Next Dynamic Sitemap Generator
 
-[![npm version](https://badge.fury.io/js/next-dynamic-sitemap.svg)](https://badge.fury.io/js/next-dynamic-sitemap)
+[![npm version](https://badge.fury.io/js/next-dynamic-sitemap-generator.svg)](https://badge.fury.io/js/next-dynamic-sitemap-generator)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Automatically generate `sitemap.xml` and `robots.txt` during build time or runtime for **Next.js apps**, with support for dynamic routes from both `pages` and `app` directories.
@@ -20,9 +20,9 @@ Automatically generate `sitemap.xml` and `robots.txt` during build time or runti
 ## 🚀 Installation
 
 ```bash
-npm install next-dynamic-sitemap
+npm install next-dynamic-sitemap-generator
 # or
-yarn add next-dynamic-sitemap
+yarn add next-dynamic-sitemap-generator
 ```
 
 ## 📁 Examples
@@ -39,7 +39,7 @@ Check out the `examples/` directory for different usage patterns:
 Create `sitemap.config.js` in your project root:
 
 ```js
-/** @type {import('next-dynamic-sitemap').SitemapConfig} */
+/** @type {import('next-dynamic-sitemap-generator').SitemapConfig} */
 module.exports = {
   siteUrl: 'https://example.com',
   changefreq: 'daily',
@@ -61,7 +61,7 @@ Update your `package.json`:
 ```json
 {
   "scripts": {
-    "build": "next build && next-dynamic-sitemap"
+    "build": "next build && next-dynamic-sitemap-generator"
   }
 }
 ```
@@ -81,7 +81,7 @@ This generates:
 For larger websites, you can generate multiple sitemaps with an index file:
 
 ```js
-/** @type {import('next-dynamic-sitemap').SitemapConfig} */
+/** @type {import('next-dynamic-sitemap-generator').SitemapConfig} */
 module.exports = {
   siteUrl: 'https://example.com',
 
@@ -136,7 +136,7 @@ This generates:
 ### Dynamic Paths with API
 
 ```js
-/** @type {import('next-dynamic-sitemap').SitemapConfig} */
+/** @type {import('next-dynamic-sitemap-generator').SitemapConfig} */
 module.exports = {
   siteUrl: 'https://example.com',
   changefreq: 'weekly',
@@ -182,7 +182,7 @@ Sitemap: https://example.com/sitemap.xml`,
 Create `/pages/api/rebuild-sitemap.js` (or `/app/api/rebuild-sitemap/route.js`):
 
 ```js
-import { generateSitemap } from 'next-dynamic-sitemap';
+import { generateSitemap } from 'next-dynamic-sitemap-generator';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -211,7 +211,7 @@ curl -X POST https://yourdomain.com/api/rebuild-sitemap
 ## 🛠️ CLI Options
 
 ```bash
-next-dynamic-sitemap [options]
+next-dynamic-sitemap-generator [options]
 
 Options:
   -c, --config <path>     Path to config file (default: sitemap.config.js)
@@ -221,9 +221,9 @@ Options:
   -h, --help             Show help
 
 Examples:
-  next-dynamic-sitemap
-  next-dynamic-sitemap --config ./config/sitemap.js --output ./dist
-  next-dynamic-sitemap --no-robots --verbose
+  next-dynamic-sitemap-generator
+  next-dynamic-sitemap-generator --config ./config/sitemap.js --output ./dist
+  next-dynamic-sitemap-generator --no-robots --verbose
 ```
 
 ## 📁 Configuration Reference
@@ -395,7 +395,7 @@ module.exports = {
 
 ```js
 // /pages/api/webhook.js
-import { generateSitemap } from 'next-dynamic-sitemap';
+import { generateSitemap } from 'next-dynamic-sitemap-generator';
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
