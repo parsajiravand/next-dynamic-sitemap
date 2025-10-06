@@ -353,7 +353,7 @@ It supports:
 ## 🏗️ Programmatic Usage
 
 ```js
-import { generateSitemap, SitemapGenerator } from 'next-dynamic-sitemap';
+import { generateSitemap, SitemapGenerator } from 'next-dynamic-sitemap-generator';
 
 // Simple generation
 const result = await generateSitemap({
@@ -436,7 +436,7 @@ export default async function handler(req, res) {
 
 ## 📄 License
 
-MIT © [Your Name](https://github.com/yourusername)
+MIT © [Parsa Jiravand](https://github.com/parsajiravand)
 
 ## 🙏 Acknowledgments
 

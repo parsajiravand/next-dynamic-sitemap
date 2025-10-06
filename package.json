@@ -1,6 +1,6 @@
 {
   "name": "next-dynamic-sitemap-generator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Parsa Jiravand",
   "description": "Automatically generate sitemap.xml and robots.txt for Next.js apps with support for dynamic routes and ISR",
   "main": "./dist/index.js",
@@ -11,7 +11,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
